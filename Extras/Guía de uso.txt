@@ -73,7 +73,7 @@ La opción se recuerda y se aplica a cada archivo de una lista.
 INSTALACIÓN Y MANTENIMIENTO
 
 Al abrir la aplicación, se crea o actualiza automáticamente un acceso en el
-menú Inicio de tu usuario. Puedes buscarla como Y2Mate, Descarga Local,
+menú Inicio de tu usuario. Puedes buscarla como y2mate, Descarga Local,
 YouTube o MP3. No requiere permisos de administrador; al volver a abrirla,
 el acceso también se actualiza si moviste la carpeta de la aplicación.
 Windows puede tardar un poco en mostrar un acceso nuevo en sus resultados.

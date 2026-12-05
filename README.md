@@ -1,10 +1,10 @@
-# Emilio Reato Y2Mate
+# y2mate
 
 Descargador de audio y vídeo de YouTube para Windows. Pegas un enlace, revisas las pistas disponibles y eliges cómo guardar el contenido. La aplicación prioriza el audio y muestra la calidad de origen, la tasa de salida estimada y el tamaño aproximado.
 
 [**Descargar la versión portátil (.zip)**](Extras/Para%20compartir%20-%20Descarga%20Local.zip)
 
-![Interfaz de Emilio Reato Y2Mate, con una vista previa de ejemplo](assets/interfaz.png)
+![Interfaz de y2mate, con una vista previa de ejemplo](assets/interfaz.png)
 
 *Vista renderizada desde la interfaz del proyecto; los datos del vídeo son ilustrativos.*
 
