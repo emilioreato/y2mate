@@ -1,43 +1,28 @@
 # Emilio Reato Y2Mate
 
-Descargador portátil para Windows que descarga audio y vídeo de enlaces de YouTube mediante yt-dlp y FFmpeg. La aplicación se llama «Descarga Local» dentro de Windows; este repositorio se publica como Emilio Reato Y2Mate.
+Descargador de audio y vídeo de YouTube para Windows. Pegas un enlace, revisas las pistas disponibles y eliges cómo guardar el contenido. La aplicación prioriza el audio y muestra la calidad de origen, la tasa de salida estimada y el tamaño aproximado.
 
-## Archivos
+[**Descargar la versión portátil (.zip)**](Extras/Para%20compartir%20-%20Descarga%20Local.zip)
 
-- `Abrir Descarga Local.exe`: aplicación ejecutable.
-- `Extras/Para compartir - Descarga Local.zip`: paquete portátil con el ejecutable.
-- `Extras/Guía de uso.txt`: instrucciones para usuarios.
-- `Extras/Desarrollo/src/`: código fuente C# y XAML.
-- `Extras/Desarrollo/Compilar.ps1`: script de compilación.
+![Interfaz de Emilio Reato Y2Mate, con una vista previa de ejemplo](assets/interfaz.png)
 
-## Ejecutar
+*Vista renderizada desde la interfaz del proyecto; los datos del vídeo son ilustrativos.*
 
-Usa Windows de 64 bits con .NET Framework 4.8 o 4.8.1. No hace falta compilar ni instalar yt-dlp, Deno o FFmpeg por separado. Abre `Abrir Descarga Local.exe`; la aplicación prepara las herramientas de descarga la primera vez que hacen falta y las guarda en `Extras/datos`. Para esa preparación y para descargar, necesita conexión a Internet.
+## Qué incluye
 
-## Clonar y ejecutar
+- Audio en Mejor audio, MP3, M4A, WAV, OGG y Opus; vídeo en MP4.
+- Vista previa de la calidad de la pista de YouTube, la tasa estimada en kbps y el tamaño previsto.
+- Indicador de compatibilidad con FL Studio junto al formato de salida seleccionado cuando corresponde.
+- Opción Key Finder para analizar tonalidad y BPM cuando la detección es fiable.
 
-En el otro ordenador, autentícate en GitHub con acceso a este repositorio y ejecuta:
+## Empezar
 
-```powershell
-git clone https://github.com/emilioreato/Emilio-Reato-Y2Mate.git
-cd Emilio-Reato-Y2Mate
-.\Abrir Descarga Local.exe
-```
+1. Descarga el ZIP portátil y descomprímelo.
+2. Ejecuta `Abrir Descarga Local.exe`.
+3. Pega un enlace, elige formato y destino, y pulsa **Descargar audio** o **Descargar vídeo**.
 
-El repositorio incluye el código fuente, el ejecutable listo para abrir, la guía y el ZIP portátil. Las preferencias y herramientas descargadas son locales y se crean en cada ordenador.
+**Requisitos:** Windows de 64 bits y .NET Framework 4.8 o 4.8.1. Hace falta conexión a Internet para descargar contenido y preparar las herramientas. La aplicación obtiene yt-dlp y Deno automáticamente, y prepara FFmpeg cuando hace falta; no tienes que instalarlos por separado.
 
-## Compilar
+## Código fuente
 
-En Windows con .NET Framework 4.8 o 4.8.1 instalado, desde la raíz del proyecto ejecuta:
-
-```powershell
-.\Extras\Desarrollo\Compilar.ps1
-```
-
-El script compila el ejecutable y actualiza el ZIP portátil.
-
-## Formatos de audio
-
-El formato «Mejor audio» conserva la mejor pista que yt-dlp selecciona y usa WAV como alternativa cuando corresponde. También se puede elegir MP3 VBR de máxima calidad, M4A, WAV PCM u OGG Vorbis. El color de calidad se basa primero en la etiqueta de YouTube para cada pista y, si falta, en una estimación por códec y canales; una conversión no recupera información perdida en el audio de origen.
-
-La disponibilidad de formatos y el funcionamiento de la extracción dependen de los datos que YouTube exponga en cada momento.
+El repositorio incluye el ejecutable, el paquete portátil, la guía de uso y el código C# y XAML en `Extras/Desarrollo`. Para compilar desde Windows, ejecuta `Extras/Desarrollo/Compilar.ps1`.
