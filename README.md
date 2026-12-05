@@ -1,6 +1,6 @@
-# Descarga Local
+# Emilio Reato Y2Mate
 
-Aplicación para Windows que descarga audio y vídeo de enlaces de YouTube mediante yt-dlp y FFmpeg. La interfaz prioriza el flujo de audio y muestra el códec, el bitrate y una indicación de calidad de las pistas de origen cuando YouTube proporciona esos datos.
+Descargador portátil para Windows que descarga audio y vídeo de enlaces de YouTube mediante yt-dlp y FFmpeg. La aplicación se llama «Descarga Local» dentro de Windows; este repositorio se publica como Emilio Reato Y2Mate.
 
 ## Archivos
 
@@ -12,7 +12,19 @@ Aplicación para Windows que descarga audio y vídeo de enlaces de YouTube media
 
 ## Ejecutar
 
-Usa Windows de 64 bits con .NET Framework 4.8 o 4.8.1. Abre `Abrir Descarga Local.exe`. La primera ejecución necesita conexión a Internet para preparar las herramientas de descarga; la aplicación las guarda dentro de `Extras/datos` junto a sus preferencias locales.
+Usa Windows de 64 bits con .NET Framework 4.8 o 4.8.1. No hace falta compilar ni instalar yt-dlp, Deno o FFmpeg por separado. Abre `Abrir Descarga Local.exe`; la aplicación prepara las herramientas de descarga la primera vez que hacen falta y las guarda en `Extras/datos`. Para esa preparación y para descargar, necesita conexión a Internet.
+
+## Clonar y ejecutar
+
+En el otro ordenador, autentícate en GitHub con acceso a este repositorio y ejecuta:
+
+```powershell
+git clone https://github.com/emilioreato/Emilio-Reato-Y2Mate.git
+cd Emilio-Reato-Y2Mate
+.\Abrir Descarga Local.exe
+```
+
+El repositorio incluye el código fuente, el ejecutable listo para abrir, la guía y el ZIP portátil. Las preferencias y herramientas descargadas son locales y se crean en cada ordenador.
 
 ## Compilar
 
