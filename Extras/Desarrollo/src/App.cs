@@ -165,7 +165,7 @@ namespace DescargaLocal
         readonly ProgressBar meter;
         readonly CheckBox playlist, metadata, automatic, keyFinder;
         readonly RadioButton original, mp4;
-        readonly ComboBox formatPicker, mp3BitratePicker, videoQuality, videoCodec, playlistScope;
+        readonly ComboBox formatPicker, videoQuality, videoCodec, playlistScope;
         readonly CheckBox playlistNumber, playlistFolder;
         readonly DispatcherTimer previewDelay;
         Preview currentPreview;
@@ -206,9 +206,6 @@ namespace DescargaLocal
             diagnostics = Control<Button>("Diagnostics");
             playlist = Control<CheckBox>("Playlist"); metadata = Control<CheckBox>("Metadata"); automatic = Control<CheckBox>("AutoUpdate");
             original = Control<RadioButton>("Original"); mp4 = Control<RadioButton>("Mp4"); formatPicker = Control<ComboBox>("FormatPicker");
-            mp3BitratePicker = Control<ComboBox>("Mp3BitratePicker");
-            settings.Mp3BitrateKbps = Download.NormalizeMp3Bitrate(settings.Mp3BitrateKbps);
-            mp3BitratePicker.SelectedIndex = Mp3BitrateIndex(settings.Mp3BitrateKbps);
             keyFinder = Control<CheckBox>("KeyFinderOption");
             videoQuality = Control<ComboBox>("VideoQuality"); videoCodec = Control<ComboBox>("VideoCodec");
             playlistScope = Control<ComboBox>("PlaylistScope"); playlistRange = Control<TextBox>("PlaylistRange");
@@ -234,7 +231,6 @@ namespace DescargaLocal
                 if (formatPicker.SelectedIndex >= 0) { original.IsChecked = false; mp4.IsChecked = false; }
                 DisplayFormat();
             };
-            mp3BitratePicker.SelectionChanged += (sender, e) => { UpdateBitratePreview(); SaveFromControls(); };
             videoQuality.SelectionChanged += (sender, e) => { UpdateBitratePreview(); SaveFromControls(); };
             videoCodec.SelectionChanged += (sender, e) => { DisplayVideoCodec(); UpdateBitratePreview(); SaveFromControls(); };
             foreach (var choice in new[] { metadata, automatic, playlistNumber, keyFinder }) choice.Click += (sender, e) => SaveFromControls();
@@ -351,6 +347,7 @@ namespace DescargaLocal
         void SchedulePreview()
         {
             CancelPreview();
+            ResetThumbnail();
             previewHasTitle = false;
             original.IsEnabled = formatPicker.IsEnabled = mp4.IsEnabled = true;
             SetAudioFormatAvailability(null);
@@ -367,6 +364,7 @@ namespace DescargaLocal
 
         void CancelPreview()
         {
+            SetPreviewLoading(false);
             previewDelay.Stop();
             var old = previewRequest;
             previewRequest = null;
@@ -422,21 +420,87 @@ namespace DescargaLocal
 
         void DisplayMedia(Preview result, bool finished)
         {
+            SetPreviewLoading(!finished && result != null && linkCount == 1 && playlist.IsChecked != true);
             if (result != null) currentPreview = result;
             if (result != null)
             {
                 previewHasTitle = true;
                 DisplayPreview(result.Title, result.Context);
+                if (result.Thumbnail != null) DisplayThumbnail(result.Thumbnail);
                 original.IsEnabled = formatPicker.IsEnabled = result.AudioAvailable != false;
                 mp4.IsEnabled = result.VideoAvailable != false;
                 if (!original.IsEnabled && mp4.IsEnabled) mp4.IsChecked = true;
                 else if (!mp4.IsEnabled && mp4.IsChecked == true && original.IsEnabled) formatPicker.SelectedIndex = 0;
             }
             SetAudioFormatAvailability(currentPreview == null ? (bool?)null : currentPreview.AudioAvailable);
-            UpdateBitratePreview();
-            UpdateFlCompatibility(SelectedFormat());
+            DisplayFormat();
             if (!finished) return;
             if (!previewHasTitle) DisplayPreview("Enlace de YouTube", null);
+        }
+
+        CancellationTokenSource thumbnailRequest;
+        Uri thumbnailAddress;
+
+        void SetPreviewLoading(bool loading)
+        {
+            var indicator = Control<StackPanel>("PreviewLoading");
+            var visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+            if (indicator.Visibility == visibility) return;
+            indicator.Visibility = visibility;
+            var dots = (System.Windows.Media.Animation.Storyboard)indicator.Resources["PreviewDots"];
+            if (loading) dots.Begin(Window, true);
+            else dots.Remove(Window);
+        }
+
+        void ResetThumbnail()
+        {
+            var previous = thumbnailRequest;
+            thumbnailRequest = null;
+            if (previous != null) previous.Cancel();
+            thumbnailAddress = null;
+            var frame = Control<Border>("ThumbnailFrame");
+            ((ImageBrush)frame.Background).ImageSource = null;
+            frame.Visibility = Visibility.Collapsed;
+        }
+
+        async void DisplayThumbnail(Uri address)
+        {
+            var frame = Control<Border>("ThumbnailFrame");
+            if (thumbnailAddress == address || frame.Visibility == Visibility.Visible || thumbnailRequest != null) return;
+            var request = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            thumbnailRequest = request;
+            thumbnailAddress = address;
+            try
+            {
+                var thumbnail = await Task.Run(() =>
+                {
+                    using (var stream = new MemoryStream(Toolchain.ReadThumbnail(address, request.Token)))
+                    {
+                        var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                        bitmap.BeginInit();
+                        bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                        bitmap.DecodePixelWidth = 160;
+                        bitmap.StreamSource = stream;
+                        bitmap.EndInit();
+                        bitmap.Freeze();
+                        return bitmap;
+                    }
+                }, request.Token);
+                if (thumbnailRequest != request) return;
+                ((ImageBrush)frame.Background).ImageSource = thumbnail;
+                frame.Visibility = Visibility.Visible;
+            }
+            catch (Exception error)
+            {
+                if (!(error is OperationCanceledException || error is IOException || error is System.Net.WebException ||
+                      error is NotSupportedException || error is ArgumentException || error is FormatException ||
+                      error is InvalidOperationException || error is System.Runtime.InteropServices.COMException)) throw;
+            }
+            finally
+            {
+                if (thumbnailRequest == request) thumbnailRequest = null;
+                request.Dispose();
+            }
         }
 
         void ShowOptions(bool show)
@@ -462,7 +526,6 @@ namespace DescargaLocal
         void SaveFromControls()
         {
             settings.Resolution = videoQuality.SelectedIndex;
-            settings.Mp3BitrateKbps = SelectedMp3Bitrate();
             settings.Compatible = videoCodec.SelectedIndex == 1;
             settings.Metadata = metadata.IsChecked == true;
             settings.KeyFinder = keyFinder.IsChecked == true;
@@ -487,6 +550,12 @@ namespace DescargaLocal
                 System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
         }
 
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        static extern uint ExtractIconEx(string file, int index, IntPtr[] large, IntPtr[] small, uint count);
+
+        [DllImport("user32.dll")]
+        static extern bool DestroyIcon(IntPtr icon);
+
         void LoadFlIcon()
         {
             try
@@ -496,16 +565,17 @@ namespace DescargaLocal
                 var exe = Directory.EnumerateDirectories(location, "FL Studio*").OrderByDescending(name => name)
                     .Select(name => Path.Combine(name, "FL64.exe")).FirstOrDefault(File.Exists);
                 if (exe == null) return;
-                using (var icon = System.Drawing.Icon.ExtractAssociatedIcon(exe))
+                var icons = new IntPtr[1];
+                ExtractIconEx(exe, 0, icons, null, 1);
+                if (icons[0] == IntPtr.Zero) return;
+                try
                 {
-                    if (icon == null) return;
-                    var source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty,
+                    var source = Imaging.CreateBitmapSourceFromHIcon(icons[0], Int32Rect.Empty,
                         System.Windows.Media.Imaging.BitmapSizeOptions.FromWidthAndHeight(16, 16));
-                    var target = Control<Image>("FlFormatIcon");
-                    target.Source = source;
-                    target.Visibility = Visibility.Visible;
-                    Control<TextBlock>("FlFormatLetters").Visibility = Visibility.Collapsed;
+                    source.Freeze();
+                    Control<Image>("FlFormatIcon").Source = source;
                 }
+                finally { DestroyIcon(icons[0]); }
             }
             catch (Exception error)
             {
@@ -538,28 +608,12 @@ namespace DescargaLocal
             return mp4.IsChecked == true ? Output.Mp4 : Output.Original;
         }
 
-        int SelectedMp3Bitrate()
-        {
-            var item = mp3BitratePicker.SelectedItem as ComboBoxItem;
-            int value;
-            return item != null && int.TryParse(item.Tag as string, NumberStyles.Integer,
-                CultureInfo.InvariantCulture, out value) ? Download.NormalizeMp3Bitrate(value) : 0;
-        }
-
-        static int Mp3BitrateIndex(int value)
-        {
-            if (value == 128) return 1;
-            if (value == 192) return 2;
-            if (value == 256) return 3;
-            if (value == 320) return 4;
-            return 0;
-        }
-
         void DisplayFormat()
         {
             var selected = SelectedFormat();
             SetAudioFormatAvailability(currentPreview == null ? (bool?)null : currentPreview.AudioAvailable);
-            Control<Grid>("Mp3BitrateRow").Visibility = selected == Output.Mp3 ? Visibility.Visible : Visibility.Collapsed;
+            keyFinder.IsEnabled = selected != Output.Mp4;
+            keyFinder.Visibility = keyFinder.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
             UpdateFlCompatibility(selected);
             var chosen = formatPicker.SelectedItem as ComboBoxItem;
             formatPicker.ToolTip = chosen == null ? "Elige MP3, M4A, WAV, OGG u Opus." : chosen.ToolTip;
@@ -584,52 +638,72 @@ namespace DescargaLocal
                 flIconLoaded = true;
                 LoadFlIcon();
             }
-            Control<Border>("FlFormatBadge").Visibility = compatible ? Visibility.Visible : Visibility.Collapsed;
+            Control<Border>("FlFormatBadge").Visibility = compatible && Control<Image>("FlFormatIcon").Source != null ? Visibility.Visible : Visibility.Collapsed;
         }
 
         void UpdateBitratePreview()
         {
             var display = Control<Border>("AudioFacts");
-            if (currentPreview == null || linkCount != 1 || playlist.IsChecked == true)
+            if (currentPreview == null || linkCount != 1 || playlist.IsChecked == true ||
+                Control<StackPanel>("PreviewLoading").Visibility == Visibility.Visible)
             {
                 display.Visibility = Visibility.Collapsed;
                 return;
             }
 
             var selected = SelectedFormat();
-            double? videoBytes;
+            double? videoBytes, videoHeight;
             var source = currentPreview.AudioFor(selected, ClampIndex(videoQuality, videoQuality.SelectedIndex),
-                videoCodec.SelectedIndex == 1, out videoBytes);
+                videoCodec.SelectedIndex == 1, out videoBytes, out videoHeight);
             var quality = AudioQuality(source);
             var sourceCell = Control<TextBlock>("SourceQuality");
             sourceCell.Text = quality ?? (source == null ? "Sin confirmar" : "Sin clasificar");
             sourceCell.Foreground = quality == null ? (Brush)Window.FindResource("Muted") : QualityBrush(quality);
 
+            var sourceRate = Control<TextBlock>("SourceRate");
+            sourceRate.Text = source == null ? "" : (AudioCodecName(source.Codec) ?? source.Codec) +
+                (source.Bitrate.HasValue ? " · " + FormatKbps(source.Bitrate.Value) : "");
             var estimate = EstimateOutput(selected);
             var formatCell = Control<TextBlock>("OutputFormat");
             formatCell.Text = estimate.Name;
             formatCell.ToolTip = estimate.Description;
 
             var rate = Control<TextBlock>("OutputRate");
-            rate.Text = RateText(estimate.Rate, estimate.UpperRate);
-            rate.Visibility = estimate.Rate.HasValue ? Visibility.Visible : Visibility.Collapsed;
-            rate.ToolTip = BuildRateComparison(source);
-            sourceCell.ToolTip = BuildRateComparison(source);
+            rate.Text = selected == Output.Mp4 && videoHeight.HasValue
+                ? videoHeight.Value.ToString("0") + "p" + (estimate.Rate.HasValue ? " · " + RateText(estimate.Rate, estimate.UpperRate) + " audio" : "")
+                : RateText(estimate.Rate, estimate.UpperRate);
+            rate.Visibility = estimate.Rate.HasValue || videoHeight.HasValue ? Visibility.Visible : Visibility.Collapsed;
+            rate.ToolTip = estimate.Description;
 
             var duration = currentPreview.Duration;
             var size = Control<TextBlock>("OutputSize");
             var bytes = estimate.Bytes ?? (selected == Output.Mp4 ? null : (duration ?? 60) * estimate.Rate * 125);
             var upperBytes = (duration ?? 60) * estimate.UpperRate * 125;
             var unit = duration.HasValue || estimate.Bytes.HasValue ? "" : " / min";
-            size.Text = bytes > 0 ? (upperBytes > bytes
-                ? TransferProgress.Size(bytes.Value) + " – " + TransferProgress.Size(upperBytes.Value)
-                : "≈ " + TransferProgress.Size(bytes.Value)) + unit : "Vídeo sin dato";
+            size.Text = bytes > 0 ? EstimatedSize(bytes.Value, upperBytes) + unit : "Sin estimación";
             size.ToolTip = duration.HasValue || estimate.Bytes.HasValue
                 ? "El resumen muestra el tamaño real después de guardar."
                 : "Con la duración desconocida, se indica el tamaño por minuto cuando hay una tasa de salida estimable.";
             Control<TextBlock>("PreviewNotice").Visibility = currentPreview.FormatsMayBeMissing
                 ? Visibility.Visible : Visibility.Collapsed;
             display.Visibility = Visibility.Visible;
+        }
+
+        static string EstimatedSize(double bytes, double? upperBytes)
+        {
+            var units = new[] { "B", "KB", "MB", "GB", "TB" };
+            int unit = 0;
+            double scale = 1;
+            var max = Math.Max(bytes, upperBytes ?? bytes);
+            while (max / scale >= 999.5 && unit < units.Length - 1)
+            {
+                scale *= 1000;
+                unit++;
+            }
+            var lower = Math.Round(bytes / scale, MidpointRounding.AwayFromZero);
+            var upper = Math.Round(max / scale, MidpointRounding.AwayFromZero);
+            if (lower == upper) return "≈ " + lower.ToString("0") + " " + units[unit];
+            return "De " + lower.ToString("0") + " a " + upper.ToString("0") + " " + units[unit];
         }
 
         sealed class OutputEstimate
@@ -640,9 +714,9 @@ namespace DescargaLocal
 
         OutputEstimate EstimateOutput(Output format)
         {
-            double? videoBytes;
+            double? videoBytes, videoHeight;
             var source = currentPreview.AudioFor(format, ClampIndex(videoQuality, videoQuality.SelectedIndex),
-                videoCodec.SelectedIndex == 1, out videoBytes);
+                videoCodec.SelectedIndex == 1, out videoBytes, out videoHeight);
             var duration = currentPreview.Duration;
             var estimate = new OutputEstimate { Name = format.ToString().ToUpperInvariant() };
             var sourceRate = source == null ? null : source.Bitrate ?? source.Bytes / duration / 125;
@@ -674,40 +748,47 @@ namespace DescargaLocal
                     }
                     break;
                 case Output.Mp3:
-                    int bitrate = SelectedMp3Bitrate();
-                    estimate.Rate = bitrate == 0 ? 220 : bitrate;
-                    estimate.UpperRate = bitrate == 0 ? 260 : (double?)null;
-                    estimate.Description = bitrate == 0
-                        ? "MP3 con LAME VBR V0. Rango típico para música, con un promedio orientativo de 245 kbps."
-                        : "MP3 a " + FormatKbps(bitrate) + " con tasa constante.";
+                    var nativeMp3 = source != null && source.Codec == "mp3";
+                    estimate.Rate = nativeMp3 ? sourceRate : 220;
+                    estimate.UpperRate = nativeMp3 ? null : (double?)260;
+                    estimate.Bytes = nativeMp3 ? sourceBytes : null;
+                    estimate.Description = nativeMp3 ? "Pista MP3 original de YouTube." : "Tasa orientativa del MP3 al guardar.";
                     break;
                 case Output.M4a:
                     bool copy = source != null && IsAac(source.Codec);
-                    estimate.Rate = copy ? sourceRate ?? 128 : Download.AacTargetKbps;
+                    estimate.Rate = copy ? sourceRate : Download.AacTargetKbps;
                     estimate.Bytes = copy ? sourceBytes : null;
-                    estimate.Description = !copy ? "Convierte a AAC con un objetivo de " + FormatKbps(Download.AacTargetKbps) + "." :
-                        sourceRate.HasValue ? "Conserva el audio AAC de la pista que ofrece YouTube." :
-                        "Conserva el audio AAC. Al faltar su tasa, se usan 128 kbps como referencia.";
+                    estimate.Description = !copy ? "Convierte a AAC con un objetivo de " + FormatKbps(estimate.Rate.Value) + "." :
+                        "Pista AAC original de YouTube.";
                     break;
                 case Output.Wav:
-                    SetPcmRate(estimate, source == null ? null : source.SampleRate, 2);
-                    estimate.Description = "WAV PCM estéreo de 16 bits. Si falta la frecuencia de muestreo, se estima entre 44,1 y 48 kHz.";
+                    if (source != null && source.Extension == "wav")
+                    {
+                        estimate.Rate = sourceRate;
+                        estimate.Bytes = sourceBytes;
+                        estimate.Description = "Pista WAV original de YouTube.";
+                    }
+                    else
+                    {
+                        SetPcmRate(estimate, source == null ? null : source.SampleRate, 2);
+                        estimate.Description = "WAV PCM estéreo de 16 bits.";
+                    }
                     break;
                 case Output.Ogg:
                     bool native = source != null && source.Codec == "vorbis";
                     bool mono = source != null && source.Channels == 1;
-                    estimate.Rate = native && sourceRate.HasValue ? sourceRate : mono ? 150 : 300;
-                    estimate.UpperRate = native && sourceRate.HasValue ? null : mono ? (double?)250 : 500;
+                    estimate.Rate = native ? sourceRate : mono ? 150 : 300;
+                    estimate.UpperRate = native ? null : mono ? (double?)250 : 500;
                     estimate.Bytes = native ? sourceBytes : null;
                     estimate.Description = "OGG con audio Vorbis. La tasa depende del contenido y los canales.";
                     break;
                 case Output.Opus:
                     bool nativeOpus = source != null && source.Codec == "opus";
-                    estimate.Rate = nativeOpus ? sourceRate ?? Download.OpusTargetKbps : Download.OpusTargetKbps;
+                    estimate.Rate = nativeOpus ? sourceRate : Download.OpusTargetKbps;
                     estimate.Bytes = nativeOpus ? sourceBytes : null;
                     estimate.Description = nativeOpus
                         ? "Conserva la mejor pista Opus disponible en YouTube sin volver a codificar."
-                        : "Convierte la pista seleccionada a Opus con un objetivo de " + FormatKbps(Download.OpusTargetKbps) + ".";
+                        : "Convierte la pista seleccionada a Opus con un objetivo de " + FormatKbps(estimate.Rate.Value) + ".";
                     break;
                 case Output.Mp4:
                     estimate.Bytes = videoBytes;
@@ -718,10 +799,10 @@ namespace DescargaLocal
             return estimate;
         }
 
-        static void SetPcmRate(OutputEstimate estimate, int? sampleRate, int channels)
+        static void SetPcmRate(OutputEstimate estimate, int? sampleRate, int channels, int bits = 16)
         {
-            estimate.Rate = (sampleRate ?? 44100) * channels * 0.016;
-            estimate.UpperRate = sampleRate.HasValue ? null : (double?)(48000 * channels * 0.016);
+            estimate.Rate = (sampleRate ?? 44100) * channels * bits / 1000.0;
+            estimate.UpperRate = sampleRate.HasValue ? null : (double?)(48000 * channels * bits / 1000.0);
         }
 
         static string RateText(double? rate, double? upperRate)
@@ -730,56 +811,6 @@ namespace DescargaLocal
             return upperRate.HasValue
                 ? Math.Round(rate.Value).ToString("N0", CultureInfo.CurrentCulture) + "–" + FormatKbps(upperRate.Value)
                 : "≈ " + FormatKbps(rate.Value);
-        }
-
-        ToolTip BuildRateComparison(AudioTrack source)
-        {
-            var content = new StackPanel { MaxWidth = 390 };
-            var sourceText = source == null ? "Pista de YouTube sin confirmar." :
-                "Pista de YouTube: " + (AudioCodecName(source.Codec) ?? source.Codec) +
-                (source.Bitrate.HasValue ? " · " + FormatKbps(source.Bitrate.Value) : "") + ".";
-            content.Children.Add(new TextBlock { Text = sourceText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
-            var table = new Grid();
-            table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            AddComparisonRow(table, "Formato", "Tasa prevista", "Por minuto");
-            foreach (var output in new[] { Output.Mp3, Output.M4a, Output.Wav, Output.Ogg, Output.Opus, Output.Mp4, Output.Original })
-            {
-                var estimate = EstimateOutput(output);
-                var perMinute = estimate.Rate.HasValue ? TransferProgress.Size(estimate.Rate.Value * 7500) : "—";
-                if (estimate.UpperRate.HasValue)
-                    perMinute += "–" + TransferProgress.Size(estimate.UpperRate.Value * 7500);
-                var name = output == Output.Original ? "Mejor audio" : estimate.Name;
-                if (output == Output.Mp4) name += " (audio)";
-                AddComparisonRow(table, name, RateText(estimate.Rate, estimate.UpperRate), perMinute);
-            }
-            content.Children.Add(table);
-            content.Children.Add(new TextBlock
-            {
-                Text = "La calidad indicada es la de la pista de YouTube y no cambia al convertirla. A igualdad de kbps, el audio ocupa aproximadamente lo mismo por minuto; la calidad audible depende del códec y de la fuente.",
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 6, 0, 0)
-            });
-            return new ToolTip { Content = content };
-        }
-
-        static void AddComparisonRow(Grid table, string name, string rate, string size)
-        {
-            var row = table.RowDefinitions.Count;
-            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var values = new[] { name, rate, size };
-            for (int column = 0; column < values.Length; column++)
-            {
-                var text = new TextBlock
-                {
-                    Text = values[column], Margin = new Thickness(0, 1, column < 2 ? 18 : 0, 1),
-                    FontWeight = row == 0 ? FontWeights.SemiBold : FontWeights.Normal
-                };
-                Grid.SetRow(text, row);
-                Grid.SetColumn(text, column);
-                table.Children.Add(text);
-            }
         }
 
         static string FormatKbps(double value)
@@ -906,10 +937,9 @@ namespace DescargaLocal
             ClearActivity();
             var command = new Download {
                 Format = SelectedFormat(), Resolution = ClampIndex(videoQuality, videoQuality.SelectedIndex), Compatible = videoCodec.SelectedIndex == 1,
-                Mp3BitrateKbps = SelectedMp3Bitrate(),
                 Folder = Destination(), Playlist = playlist.IsChecked == true, Metadata = metadata.IsChecked == true, Inspect = listFormats,
                 NumberPlaylist = playlistNumber.IsChecked == true, PlaylistFolder = playlistFolder.IsChecked == true,
-                AnalyzeAudio = keyFinder.IsChecked == true
+                AnalyzeAudio = SelectedFormat() != Output.Mp4 && keyFinder.IsChecked == true
             };
             if (!updateOnly)
             {
@@ -1214,6 +1244,7 @@ namespace DescargaLocal
         void OnClosing(object sender, CancelEventArgs e)
         {
             CancelPreview();
+            ResetThumbnail();
             if (active == null) return;
             if (!active.IsCancellationRequested)
             {

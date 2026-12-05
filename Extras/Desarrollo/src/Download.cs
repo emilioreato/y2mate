@@ -22,7 +22,6 @@ namespace DescargaLocal
         static readonly string[] Heights = { "", "2160", "1080", "720", "480" };
         public Output Format;
         public int Resolution;
-        public int Mp3BitrateKbps;
         public bool Compatible, Playlist, Metadata, Inspect, AnalyzeAudio;
         public bool NumberPlaylist = true, PlaylistFolder = true;
         public string PlaylistItems;
@@ -32,11 +31,22 @@ namespace DescargaLocal
         public const int AacTargetKbps = 256;
         public const int OpusTargetKbps = 160;
         public const string BestAudioSelector = "bestaudio/best";
-        public const string OpusAudioSelector = "ba[acodec^=opus]/bestaudio/best";
 
-        public static int NormalizeMp3Bitrate(int value)
+        public static string NativeAudioFilter(Output format)
         {
-            return value == 128 || value == 192 || value == 256 || value == 320 ? value : 0;
+            switch (format)
+            {
+                case Output.Mp3: return "[acodec=mp3]";
+                case Output.Wav: return "[ext=wav]";
+                case Output.Ogg: return "[acodec=vorbis]";
+                case Output.Opus: return "[acodec=opus]";
+                default: return null;
+            }
+        }
+
+        static string PreferNativeAudio(Output format)
+        {
+            return "ba" + NativeAudioFilter(format) + "/" + BestAudioSelector;
         }
 
         public static int? MaxHeight(int index)
@@ -141,23 +151,21 @@ namespace DescargaLocal
                         break;
                     case Output.Mp3:
                         // yt-dlp quality 0 maps to the encoder's highest VBR quality, not 0 kbps.
-                        var quality = NormalizeMp3Bitrate(Mp3BitrateKbps);
-                        args.AddRange(new[] { "-f", BestAudioSelector, "-x", "--audio-format", "mp3", "--audio-quality",
-                            quality == 0 ? "0" : quality.ToString(CultureInfo.InvariantCulture) + "K" });
+                        args.AddRange(new[] { "-f", PreferNativeAudio(Format), "-x", "--audio-format", "mp3", "--audio-quality", "0" });
                         break;
                     case Output.M4a:
                         args.AddRange(new[] { "-f", "ba[ext=m4a][acodec^=mp4a.40]/ba[ext=m4a][acodec=aac]/" + BestAudioSelector,
                             "-x", "--audio-format", "m4a", "--audio-quality", AacTargetKbps.ToString(CultureInfo.InvariantCulture) + "K" });
                         break;
                     case Output.Wav:
-                        args.AddRange(new[] { "-f", BestAudioSelector, "-x", "--audio-format", "wav",
+                        args.AddRange(new[] { "-f", PreferNativeAudio(Format), "-x", "--audio-format", "wav>best/wav",
                             "--postprocessor-args", "ExtractAudio+ffmpeg_o:-ac 2 -c:a pcm_s16le" });
                         break;
                     case Output.Ogg:
-                        args.AddRange(new[] { "-f", BestAudioSelector, "-x", "--audio-format", "vorbis", "--audio-quality", "0" });
+                        args.AddRange(new[] { "-f", PreferNativeAudio(Format), "-x", "--audio-format", "vorbis", "--audio-quality", "0" });
                         break;
                     case Output.Opus:
-                        args.AddRange(new[] { "-f", OpusAudioSelector, "-x", "--audio-format", "opus",
+                        args.AddRange(new[] { "-f", PreferNativeAudio(Format), "-x", "--audio-format", "opus",
                             "--audio-quality", OpusTargetKbps.ToString(CultureInfo.InvariantCulture) + "K" });
                         break;
                     case Output.Mp4:
@@ -184,7 +192,7 @@ namespace DescargaLocal
                 {
                     File.SetAttributes(Directory.CreateDirectory(staging).FullName, FileAttributes.Hidden);
                     var exit = Runner.Run(tools.YtDlp, Arguments(tools, staging), tools.DenoCache, report.Receive, token);
-                    if (AnalyzeAudio) report.PrefixAudioFiles(tools.Ffmpeg, Playlist && NumberPlaylist, token);
+                    if (AnalyzeAudio && Format != Output.Mp4) report.PrefixAudioFiles(tools.Ffmpeg, Playlist && NumberPlaylist, token);
                     return exit;
                 }
                 finally

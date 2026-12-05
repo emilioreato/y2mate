@@ -239,20 +239,50 @@
             <StackPanel x:Name="MediaChoices" Visibility="Collapsed">
               <Border Background="#B9EAF2FC" BorderBrush="#C5D8ED" BorderThickness="1" CornerRadius="10" Margin="0,12,0,0" Padding="10,8">
                 <StackPanel>
-                  <TextBlock x:Name="PreviewTitle" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"
-                             TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
-                  <TextBlock x:Name="PreviewContext" Style="{StaticResource Hint}" FontSize="12" TextAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                  <DockPanel>
+                    <Border x:Name="ThumbnailFrame" DockPanel.Dock="Left" Width="76" Height="44"
+                            Margin="0,0,9,0" CornerRadius="6" BorderThickness="1" BorderBrush="#AFC5DE"
+                            Visibility="Collapsed">
+                      <Border.Background>
+                        <ImageBrush Stretch="UniformToFill"/>
+                      </Border.Background>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock x:Name="PreviewTitle" FontSize="16" FontWeight="SemiBold"
+                                 TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                      <TextBlock x:Name="PreviewContext" Style="{StaticResource Hint}" FontSize="12"
+                                 TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </DockPanel>
+                  <StackPanel x:Name="PreviewLoading" Orientation="Horizontal" Visibility="Collapsed" Margin="0,7,0,0"
+                              AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Buscando datos del vídeo">
+                    <StackPanel.Resources>
+                      <Storyboard x:Key="PreviewDots" RepeatBehavior="Forever">
+                        <DoubleAnimation Storyboard.TargetName="PreviewDot1" Storyboard.TargetProperty="Opacity"
+                                         From="0.25" To="1" Duration="0:0:0.36" AutoReverse="True"/>
+                        <DoubleAnimation Storyboard.TargetName="PreviewDot2" Storyboard.TargetProperty="Opacity"
+                                         From="0.25" To="1" BeginTime="0:0:0.18" Duration="0:0:0.36" AutoReverse="True"/>
+                        <DoubleAnimation Storyboard.TargetName="PreviewDot3" Storyboard.TargetProperty="Opacity"
+                                         From="0.25" To="1" BeginTime="0:0:0.36" Duration="0:0:0.36" AutoReverse="True"/>
+                      </Storyboard>
+                    </StackPanel.Resources>
+                    <Ellipse x:Name="PreviewDot1" Width="4" Height="4" Fill="{StaticResource Muted}" Margin="0,0,3,0"/>
+                    <Ellipse x:Name="PreviewDot2" Width="4" Height="4" Fill="{StaticResource Muted}" Margin="0,0,3,0"/>
+                    <Ellipse x:Name="PreviewDot3" Width="4" Height="4" Fill="{StaticResource Muted}" Margin="0,0,6,0"/>
+                    <TextBlock Text="Buscando datos del vídeo" Style="{StaticResource Hint}" FontSize="12"/>
+                  </StackPanel>
                   <Border x:Name="AudioFacts" BorderBrush="#C5D8ED" BorderThickness="0,1,0,0" Padding="0,6,0,0"
                           Margin="0,7,0,0" Visibility="Collapsed">
                     <StackPanel>
                       <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,6,0">
-                          <TextBlock Text="Calidad en YouTube" Style="{StaticResource Hint}" FontSize="12"/>
+                          <TextBlock Text="Fuente de YouTube" Style="{StaticResource Hint}" FontSize="12"/>
                           <TextBlock x:Name="SourceQuality" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                          <TextBlock x:Name="SourceRate" Style="{StaticResource Hint}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="0,0,6,0">
-                          <TextBlock Text="Formato" Style="{StaticResource Hint}" FontSize="12"/>
+                          <TextBlock Text="Salida estimada" Style="{StaticResource Hint}" FontSize="12"/>
                           <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                             <TextBlock x:Name="OutputFormat" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             <Border x:Name="FlFormatBadge" Visibility="Collapsed" Width="18" Height="18"
@@ -260,9 +290,7 @@
                                     AutomationProperties.Name="Compatible con FL Studio"
                                     ToolTip="La salida de audio seleccionada es compatible con FL Studio 2025+.">
                               <Grid>
-                                <TextBlock x:Name="FlFormatLetters" Text="FL" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           FontSize="9" FontWeight="SemiBold" Foreground="#256247"/>
-                                <Image x:Name="FlFormatIcon" Width="14" Height="14" Visibility="Collapsed"/>
+                                <Image x:Name="FlFormatIcon" Width="14" Height="14"/>
                               </Grid>
                             </Border>
                           </StackPanel>
@@ -290,7 +318,7 @@
                       <ComboBoxItem Content="M4A" ToolTip="Salida M4A/AAC. Usa la pista AAC original si existe; si no, la convierte. FL Studio 2025+ puede importarlo."/>
                       <ComboBoxItem Content="WAV" ToolTip="Salida WAV PCM estéreo de 16-bit, compatible con FL Studio 2025+."/>
                       <ComboBoxItem Content="OGG" ToolTip="Salida OGG Vorbis, compatible con FL Studio 2025+."/>
-                      <ComboBoxItem Content="Opus" ToolTip="Descarga la mejor pista Opus de YouTube sin volver a codificar. Si no hay Opus, convierte la mejor pista disponible a 160 kbps. Compatible con FL Studio 2025+."/>
+                      <ComboBoxItem Content="Opus" ToolTip="Descarga la mejor pista Opus de YouTube sin volver a codificar. Si no hay Opus, convierte la mejor pista disponible. Compatible con FL Studio 2025+."/>
                     </ComboBox>
                     <RadioButton x:Name="Original" Content="Mejor audio" Grid.Column="1" GroupName="Output"
                                  ToolTipService.InitialShowDelay="550"
@@ -303,30 +331,8 @@
                                ToolTipService.InitialShowDelay="550" ToolTip="Guarda el vídeo con su sonido."/>
                 </Border>
               </Grid>
-              <Grid x:Name="Mp3BitrateRow" Margin="4,8,0,0" Visibility="Collapsed">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Text="Tasa MP3" Style="{StaticResource Hint}" FontSize="12" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                <ComboBox x:Name="Mp3BitratePicker" Grid.Column="1" Width="235" SelectedIndex="0"
-                          ToolTipService.InitialShowDelay="450"
-                          ToolTip="VBR V0 prioriza la calidad y su tasa cambia con el audio. Las opciones en kbps usan una tasa constante.">
-                  <ComboBoxItem Content="VBR V0 · ~245 kbps" Tag="0"/>
-                  <ComboBoxItem Content="128 kbps · constante" Tag="128"/>
-                  <ComboBoxItem Content="192 kbps · constante" Tag="192"/>
-                  <ComboBoxItem Content="256 kbps · constante" Tag="256"/>
-                  <ComboBoxItem Content="320 kbps · constante" Tag="320"/>
-                </ComboBox>
-              </Grid>
-              <Border Margin="0,10,0,0" Padding="10,7" CornerRadius="10"
-                      Background="#B9EAF2FC" BorderBrush="#C5D8ED" BorderThickness="1">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                  <CheckBox x:Name="KeyFinderOption" Content="Key Finder" Margin="0,0,12,0"
-                            FontWeight="SemiBold"
-                            ToolTip="Analiza el audio completo después de descargar y antepone la tonalidad y los BPM cuando la detección es consistente."/>
-                  <TextBlock Grid.Column="1" Text="Analiza la pista completa y añade tonalidad y BPM si la detección es fiable."
-                             Style="{StaticResource Hint}" FontSize="12" VerticalAlignment="Center"/>
-                </Grid>
-              </Border>
+              <CheckBox x:Name="KeyFinderOption" Content="Key y BPM" FontSize="12" Foreground="#425A76"
+                        Margin="3,9,0,0" HorizontalAlignment="Left"/>
             <CheckBox x:Name="Playlist" Content="Usar la lista del enlace" Margin="1,11,0,0" Visibility="Collapsed"/>
             <Border x:Name="PlaylistOptions" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8"
                     CornerRadius="10" Background="#B9EAF2FC" BorderBrush="#C5D8ED" BorderThickness="1">

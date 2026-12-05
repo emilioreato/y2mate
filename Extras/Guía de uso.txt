@@ -8,8 +8,7 @@
    está separado. Deja el cursor encima de una opción para ver su explicación.
    En la ficha ves el nivel de audio que ofrece YouTube, el formato, los
    kbps previstos y el tamaño estimado. Si falta la duración, el tamaño
-   de audio se indica por minuto. Pasa el cursor por Calidad o por los
-   kbps para comparar las tasas y tamaños por minuto de los formatos.
+   de audio se indica por minuto.
    Baja, Estándar y Alta describen la pista disponible en YouTube; no cambian
    al elegir otro formato porque convertirla no mejora la fuente.
    Una consulta parcial puede dejar otras pistas fuera. Al terminar,
@@ -29,19 +28,15 @@ archivo toma su nombre del título de YouTube y del identificador del vídeo.
 Mejor audio toma la mejor pista disponible. Si ya está en M4A de YouTube,
 la conserva. Si está en otro contenedor, como WebM, guarda el audio en WAV
 sin otra compresión con pérdida. Esto puede ocupar más espacio.
-El MP3 usa LAME VBR V0, con tasa variable y unos 245 kbps de promedio orientativo.
-En el selector Tasa MP3 puedes elegir también 128, 192, 256 o 320 kbps constantes.
-M4A conserva la pista AAC compatible cuando está disponible. OGG se guarda como
-Vorbis. Opus conserva la mejor pista Opus disponible. Si no hay ninguna, convierte
-la mejor pista a Opus a 160 kbps.
-
-Para editar, cortar o hacer loops, elige WAV PCM estéreo de 16 bits.
+La ficha muestra la pista de YouTube y la tasa estimada del archivo.
+MP3, M4A, OGG, Opus y WAV prefieren una pista compatible si está disponible.
+Si hace falta convertir, la aplicación elige el ajuste automáticamente.
 El indicador junto al formato marca las salidas de audio compatibles con
 FL Studio 2025 y versiones posteriores, incluido Mejor audio. Si FL Studio ya está instalado,
 se usa el icono de esa instalación.
 
 Vídeo MP4 busca la mejor resolución disponible en ese contenedor.
-En Ajustes puedes limitarla o pedir H.264 para reproductores antiguos.
+En Ajustes puedes limitar la resolución o elegir H.264 para reproductores antiguos.
 El límite de resolución o de códec puede reducir los formatos disponibles.
 
 Un enlace directo a una lista abre sus opciones. Si pegaste un vídeo que
@@ -63,7 +58,7 @@ de los ajustes para recuperarlos si se daña el archivo principal.
 
 KEY FINDER
 
-Marca Key Finder para analizar el audio completo al terminar la descarga.
+Marca Key y BPM para analizar el audio completo al terminar la descarga. La casilla se oculta en MP4.
 Si los resultados son consistentes, el archivo empieza, por ejemplo, con
 [A minor - 140 BPM]. Se añade solo el dato confirmado cuando el otro queda
 dudoso. Con silencio, cambios de tonalidad o ritmos ambiguos, puede conservar

@@ -26,6 +26,7 @@ namespace DescargaLocal
     {
         public string Title { get; private set; }
         public string Context { get; private set; }
+        public Uri Thumbnail { get; private set; }
         public bool FormatsMayBeMissing { get; private set; }
         public bool? AudioAvailable { get; private set; }
         public bool? VideoAvailable { get; private set; }
@@ -131,6 +132,16 @@ namespace DescargaLocal
                     context = Clean(author as string);
             }
             var result = new Preview { Title = name, Context = context };
+            if (!playlist)
+            {
+                var address = Label(values, "thumbnail_url");
+                if (address.Length == 0) address = Label(values, "thumbnail");
+                Uri thumbnail;
+                if (Uri.TryCreate(address, UriKind.Absolute, out thumbnail) && thumbnail.Scheme == "https" &&
+                    thumbnail.IsDefaultPort && thumbnail.UserInfo.Length == 0 &&
+                    (thumbnail.Host.EndsWith(".ytimg.com", StringComparison.OrdinalIgnoreCase) || thumbnail.Host == "img.youtube.com"))
+                    result.Thumbnail = thumbnail;
+            }
             object rawFormats;
             var records = values.TryGetValue("formats", out rawFormats) ? rawFormats as IEnumerable : null;
             result.Duration = Number(values, "duration");
@@ -159,9 +170,10 @@ namespace DescargaLocal
                 mp4.Any(record => Label(record, "vcodec") != "none") ? (bool?)null : false;
         }
 
-        public AudioTrack AudioFor(Output format, int resolution, bool compatible, out double? videoBytes)
+        public AudioTrack AudioFor(Output format, int resolution, bool compatible, out double? videoBytes, out double? videoHeight)
         {
             videoBytes = null;
+            videoHeight = null;
             if (formats == null || formats.Length == 0) return null;
             var audioOnly = formats.Where(record => Codec(record, "acodec") && Label(record, "vcodec") == "none");
             var muxed = formats.Where(record => Codec(record, "acodec") && Codec(record, "vcodec"));
@@ -178,12 +190,14 @@ namespace DescargaLocal
                     (!compatible || Label(record, "acodec").StartsWith("mp4a.40", StringComparison.Ordinal)));
                 if (video != null && audio != null)
                 {
+                    videoHeight = Number(video, "height");
                     videoBytes = EstimateBytes(video) + EstimateBytes(audio);
                     return ReadAudioTrack(audio);
                 }
                 var combined = muxed.LastOrDefault(record => videoFilter(record) &&
                     (!compatible || Label(record, "acodec").StartsWith("mp4a.40", StringComparison.Ordinal)));
                 if (combined == null) return null;
+                videoHeight = Number(combined, "height");
                 videoBytes = EstimateBytes(combined);
                 return ReadAudioTrack(combined);
             }
@@ -194,9 +208,11 @@ namespace DescargaLocal
                              audioOnly.LastOrDefault(record => Label(record, "ext") == "m4a" && Label(record, "acodec") == "aac");
                 if (native != null) return ReadAudioTrack(native);
             }
-            if (format == Output.Opus)
+            var filter = Download.NativeAudioFilter(format);
+            if (filter != null)
             {
-                var native = audioOnly.LastOrDefault(record => Label(record, "acodec").StartsWith("opus", StringComparison.Ordinal));
+                var condition = filter.Substring(1, filter.Length - 2).Split('=');
+                var native = audioOnly.LastOrDefault(record => Label(record, condition[0]) == condition[1]);
                 if (native != null) return ReadAudioTrack(native);
             }
             return bestAudioTrack;

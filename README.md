@@ -4,16 +4,12 @@ Descargador de audio y vídeo de YouTube para Windows. Pegas un enlace, revisas 
 
 [**Descargar la versión portátil (.zip)**](Extras/Para%20compartir%20-%20Descarga%20Local.zip)
 
-![Interfaz de y2mate, con una vista previa de ejemplo](assets/interfaz.png)
-
-*Vista renderizada desde la interfaz del proyecto; los datos del vídeo son ilustrativos.*
-
 ## Qué incluye
 
 - Audio en Mejor audio, MP3, M4A, WAV, OGG y Opus; vídeo en MP4.
 - Vista previa de la calidad de la pista de YouTube, la tasa estimada en kbps y el tamaño previsto.
 - Indicador de compatibilidad con FL Studio junto al formato de salida seleccionado cuando corresponde.
-- Opción Key Finder para analizar tonalidad y BPM cuando la detección es fiable.
+- Casilla **Key y BPM** para analizar la tonalidad y el tempo de las descargas de audio.
 
 ## Empezar
 

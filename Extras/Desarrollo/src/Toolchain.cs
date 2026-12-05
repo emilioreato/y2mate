@@ -352,6 +352,15 @@ namespace DescargaLocal
             }
         }
 
+        internal static byte[] ReadThumbnail(Uri url, CancellationToken token)
+        {
+            using (var buffer = new MemoryStream())
+            {
+                Fetch(url.AbsoluteUri, buffer, null, 1000000, token, 4500);
+                return buffer.ToArray();
+            }
+        }
+
         static void FetchFile(string url, string target, string digest, Action<string> status, string label, CancellationToken token)
         {
             status("Descargando " + label + "…");

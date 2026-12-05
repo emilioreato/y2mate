@@ -9,7 +9,6 @@ namespace DescargaLocal
     {
         public string Folder { get; set; }
         public int Resolution { get; set; }
-        public int Mp3BitrateKbps { get; set; }
         public bool Compatible { get; set; }
         public bool KeyFinder { get; set; }
         public bool Metadata { get; set; }
