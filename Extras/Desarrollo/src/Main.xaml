@@ -1,0 +1,430 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Descarga Local" Width="676" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#EDF3FA"
+        FontFamily="Segoe UI" FontSize="14" Foreground="#142B46"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Ink" Color="#142B46"/>
+    <SolidColorBrush x:Key="Muted" Color="#425A76"/>
+    <SolidColorBrush x:Key="RateGood" Color="#256247"/>
+    <SolidColorBrush x:Key="RateMedium" Color="#895700"/>
+    <SolidColorBrush x:Key="RatePoor" Color="#A63232"/>
+    <LinearGradientBrush x:Key="Glass" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#F6FFFFFF" Offset="0"/>
+      <GradientStop Color="#C9F0F6FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Edge" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#FFFFFFFF" Offset="0"/>
+      <GradientStop Color="#A2B0C7DE" Offset="1"/>
+    </LinearGradientBrush>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{StaticResource Glass}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Edge}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="20"/>
+      <Setter Property="Padding" Value="20,17"/>
+      <Setter Property="Margin" Value="0,0,0,11"/>
+    </Style>
+    <Style x:Key="FocusVisual">
+      <Setter Property="Control.Template">
+        <Setter.Value><ControlTemplate><Border Margin="2" CornerRadius="9" BorderThickness="2" BorderBrush="#5C91D3"/></ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#F8FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#BFD0E4"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="11"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#5E8BC4"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".77"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".48"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#5889D1"/>
+      <Setter Property="Background">
+        <Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2866BC"/><GradientStop Color="#154983" Offset="1"/></LinearGradientBrush></Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Padding" Value="5,4"/>
+    </Style>
+    <Style x:Key="BannerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#EEF0F7FE"/>
+      <Setter Property="BorderBrush" Value="#BFD8ED"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Padding" Value="13,5"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Segment" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="9" Margin="2" Padding="4,7">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Segment" Property="Background" Value="#DEFFFFFF"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Segment" Property="Background" Value="White"/>
+                <Setter TargetName="Segment" Property="BorderBrush" Value="#BACCE2"/>
+                <Setter Property="Foreground" Value="#174F97"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="CheckBox"><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Cursor" Value="Hand"/></Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Height" Value="31"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#BFD0E4"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                            Focusable="False" ClickMode="Press" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Track" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
+                      <Path Width="8" Height="5" Margin="0,0,10,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Stroke="#425A76" StrokeThickness="1.25" Stretch="Fill" Data="M 0,0 L 4,3 L 8,0"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="#5E8BC4"/></Trigger>
+                      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#EFF6FF"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Margin="9,0,24,0" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+              <TextBlock x:Name="Prompt" Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}"
+                         Margin="9,0,24,0" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                         VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+              <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+                <Border Background="White" BorderBrush="#AFC5DE" BorderThickness="1" CornerRadius="8" Padding="4"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,3,0,0">
+                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="SelectedIndex" Value="-1"><Setter TargetName="Prompt" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="FormatSegment" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+      <Setter Property="Height" Value="Auto"/>
+      <Setter Property="Margin" Value="2"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#BACCE2"/>
+      <Setter Property="Foreground" Value="#174F97"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Style.Triggers>
+        <Trigger Property="SelectedIndex" Value="-1">
+          <Setter Property="Background" Value="Transparent"/>
+          <Setter Property="BorderBrush" Value="Transparent"/>
+          <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Style.Triggers>
+        <Trigger Property="IsEnabled" Value="False">
+          <Setter Property="Foreground" Value="#8998AA"/>
+          <Setter Property="FontWeight" Value="Normal"/>
+          <Setter Property="Opacity" Value=".55"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="13"/><Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EAF3FAFF"/><GradientStop Color="#BFD2E3F8" Offset=".54"/><GradientStop Color="#D4E5E8FA" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
+    <StackPanel Margin="24,16,24,17">
+      <Border Style="{StaticResource Card}" Margin="0" Padding="8">
+        <StackPanel>
+          <Border x:Name="HeaderBand" CornerRadius="15" BorderBrush="#9FBEDC" BorderThickness="1">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,.78">
+                <GradientStop Color="#102A48"/><GradientStop Color="#1C4270" Offset=".61"/><GradientStop Color="#416CA0" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <Grid Height="69" ClipToBounds="True">
+              <Viewbox Width="235" Height="69" Stretch="Fill" HorizontalAlignment="Right" IsHitTestVisible="False">
+                <Canvas Width="260" Height="120">
+                  <Path Data="M 73,121 C 122,70 60,43 122,0 L 241,0 Q 260,2 260,27 L 260,94 Q 260,119 239,120 Z" Stroke="#6190C9" StrokeThickness="1">
+                    <Path.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#244973"/><GradientStop Color="#3D77A8" Offset=".55"/><GradientStop Color="#A2B4DC" Offset="1"/></LinearGradientBrush></Path.Fill>
+                  </Path>
+                  <Path Data="M 126,120 C 177,72 118,49 168,0 L 240,0 Q 260,2 260,27 L 260,94 Q 260,119 239,120 Z" Stroke="#7AAED3" StrokeThickness="1">
+                    <Path.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#386990"/><GradientStop Color="#75ACCE" Offset=".54"/><GradientStop Color="#BCCAF0" Offset="1"/></LinearGradientBrush></Path.Fill>
+                  </Path>
+                  <Path Data="M 184,120 C 224,73 178,37 216,0 L 240,0 Q 260,2 260,27 L 260,94 Q 260,119 239,120 Z" Stroke="#ABD1ED" StrokeThickness="1">
+                    <Path.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#4676A1"/><GradientStop Color="#88B9DF" Offset=".56"/><GradientStop Color="#D1D8F4" Offset="1"/></LinearGradientBrush></Path.Fill>
+                  </Path>
+                </Canvas>
+              </Viewbox>
+              <Grid Margin="16,0,13,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="Descargar de YouTube" Foreground="White" FontSize="24" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                <Button x:Name="SettingsButton" Grid.Column="1" Content="Ajustes" Style="{StaticResource BannerButton}" VerticalAlignment="Center"/>
+              </Grid>
+            </Grid>
+          </Border>
+          <StackPanel x:Name="DownloadCard" Margin="12,14,12,9">
+          <StackPanel x:Name="Form">
+            <Border Background="White" BorderBrush="#BCCDE1" BorderThickness="1" CornerRadius="11">
+              <Grid MinHeight="42">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Grid Margin="11,0,7,0">
+                  <TextBlock x:Name="Placeholder" Text="Pega un enlace" Foreground="#5F7490" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                  <TextBox x:Name="Link" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"
+                           AutomationProperties.Name="Enlace de YouTube" Padding="0" MaxLength="16384"/>
+                </Grid>
+                <Button x:Name="PasteButton" Grid.Column="1" Style="{StaticResource QuietButton}" Background="#ECF4FD" BorderBrush="#D9E7F5"
+                        Width="35" Height="32" Padding="0" Margin="0,0,4,0"
+                        ToolTip="Pegar enlace (Ctrl+V)" AutomationProperties.Name="Pegar enlace">
+                  <TextBlock Text="&#xE77F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#315478"/>
+                </Button>
+              </Grid>
+            </Border>
+            <StackPanel x:Name="MediaChoices" Visibility="Collapsed">
+              <Border Background="#B9EAF2FC" BorderBrush="#C5D8ED" BorderThickness="1" CornerRadius="10" Margin="0,12,0,0" Padding="10,8">
+                <StackPanel>
+                  <TextBlock x:Name="PreviewTitle" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"
+                             TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                  <TextBlock x:Name="PreviewContext" Style="{StaticResource Hint}" FontSize="12" TextAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                  <Border x:Name="AudioFacts" BorderBrush="#C5D8ED" BorderThickness="0,1,0,0" Padding="0,6,0,0"
+                          Margin="0,7,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,6,0">
+                          <TextBlock Text="Calidad en YouTube" Style="{StaticResource Hint}" FontSize="12"/>
+                          <TextBlock x:Name="SourceQuality" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,6,0">
+                          <TextBlock Text="Formato" Style="{StaticResource Hint}" FontSize="12"/>
+                          <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <TextBlock x:Name="OutputFormat" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Border x:Name="FlFormatBadge" Visibility="Collapsed" Width="18" Height="18"
+                                    CornerRadius="11" Background="#E1F1E7" BorderBrush="#B6DBCA" BorderThickness="1" Margin="5,0,0,0" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Compatible con FL Studio"
+                                    ToolTip="La salida de audio seleccionada es compatible con FL Studio 2025+.">
+                              <Grid>
+                                <TextBlock x:Name="FlFormatLetters" Text="FL" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           FontSize="9" FontWeight="SemiBold" Foreground="#256247"/>
+                                <Image x:Name="FlFormatIcon" Width="14" Height="14" Visibility="Collapsed"/>
+                              </Grid>
+                            </Border>
+                          </StackPanel>
+                          <TextBlock x:Name="OutputRate" Style="{StaticResource Hint}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                          <TextBlock Text="Tamaño estimado" Style="{StaticResource Hint}" FontSize="12"/>
+                          <TextBlock x:Name="OutputSize" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </StackPanel>
+                      </Grid>
+                      <TextBlock x:Name="PreviewNotice" Style="{StaticResource Hint}" FontSize="11" Margin="0,3,0,0"
+                                 Text="YouTube podría ofrecer otras pistas. La consulta fue parcial." Visibility="Collapsed"/>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+              <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="13"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border CornerRadius="12" Background="#AAD9E5F4" BorderBrush="#BFD0E4" BorderThickness="1">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <ComboBox x:Name="FormatPicker" Style="{StaticResource FormatSegment}" Tag="Elegir formato" SelectedIndex="0"
+                              ToolTipService.InitialShowDelay="550" AutomationProperties.Name="Elegir formato de audio">
+                      <ComboBoxItem Content="MP3" ToolTip="MP3 VBR de máxima calidad. El bitrate final varía y se mide al terminar; no recupera calidad que falte en la pista de origen. FL Studio 2025+ puede importarlo."/>
+                      <ComboBoxItem Content="M4A" ToolTip="Salida M4A/AAC. Usa la pista AAC original si existe; si no, la convierte. FL Studio 2025+ puede importarlo."/>
+                      <ComboBoxItem Content="WAV" ToolTip="Salida WAV PCM estéreo de 16-bit, compatible con FL Studio 2025+."/>
+                      <ComboBoxItem Content="OGG" ToolTip="Salida OGG Vorbis, compatible con FL Studio 2025+."/>
+                      <ComboBoxItem Content="Opus" ToolTip="Descarga la mejor pista Opus de YouTube sin volver a codificar. Si no hay Opus, convierte la mejor pista disponible a 160 kbps. Compatible con FL Studio 2025+."/>
+                    </ComboBox>
+                    <RadioButton x:Name="Original" Content="Mejor audio" Grid.Column="1" GroupName="Output"
+                                 ToolTipService.InitialShowDelay="550"
+                                 ToolTip="Descarga la mejor pista. Si la fuente ya es M4A, la conserva; otros códecs, como Opus, se convierten a WAV PCM. Ambas salidas se pueden importar en FL Studio 2025+."/>
+                  </Grid>
+                </Border>
+                <Border Grid.Column="1" Width="1" Margin="0,3" Background="#ACC3DC"/>
+                <Border Grid.Column="2" CornerRadius="12" Background="#AAD9E5F4" BorderBrush="#BFD0E4" BorderThickness="1">
+                  <RadioButton x:Name="Mp4" GroupName="Output" Content="Vídeo MP4"
+                               ToolTipService.InitialShowDelay="550" ToolTip="Guarda el vídeo con su sonido."/>
+                </Border>
+              </Grid>
+              <Grid x:Name="Mp3BitrateRow" Margin="4,8,0,0" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="Tasa MP3" Style="{StaticResource Hint}" FontSize="12" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                <ComboBox x:Name="Mp3BitratePicker" Grid.Column="1" Width="235" SelectedIndex="0"
+                          ToolTipService.InitialShowDelay="450"
+                          ToolTip="VBR V0 prioriza la calidad y su tasa cambia con el audio. Las opciones en kbps usan una tasa constante.">
+                  <ComboBoxItem Content="VBR V0 · ~245 kbps" Tag="0"/>
+                  <ComboBoxItem Content="128 kbps · constante" Tag="128"/>
+                  <ComboBoxItem Content="192 kbps · constante" Tag="192"/>
+                  <ComboBoxItem Content="256 kbps · constante" Tag="256"/>
+                  <ComboBoxItem Content="320 kbps · constante" Tag="320"/>
+                </ComboBox>
+              </Grid>
+              <Border Margin="0,10,0,0" Padding="10,7" CornerRadius="10"
+                      Background="#B9EAF2FC" BorderBrush="#C5D8ED" BorderThickness="1">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <CheckBox x:Name="KeyFinderOption" Content="Key Finder" Margin="0,0,12,0"
+                            FontWeight="SemiBold"
+                            ToolTip="Analiza el audio completo después de descargar y antepone la tonalidad y los BPM cuando la detección es consistente."/>
+                  <TextBlock Grid.Column="1" Text="Analiza la pista completa y añade tonalidad y BPM si la detección es fiable."
+                             Style="{StaticResource Hint}" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+            <CheckBox x:Name="Playlist" Content="Usar la lista del enlace" Margin="1,11,0,0" Visibility="Collapsed"/>
+            <Border x:Name="PlaylistOptions" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8"
+                    CornerRadius="10" Background="#B9EAF2FC" BorderBrush="#C5D8ED" BorderThickness="1">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <TextBlock Text="Lista" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,11,0"/>
+                  <ComboBox x:Name="PlaylistScope" Grid.Column="1" Width="140" SelectedIndex="0" AutomationProperties.Name="Elementos de la lista">
+                    <ComboBoxItem Content="Toda la lista"/><ComboBoxItem Content="Elegir posiciones"/>
+                  </ComboBox>
+                  <Border x:Name="RangeField" Grid.Column="2" Visibility="Collapsed" Margin="8,0,0,0" Background="White"
+                          BorderBrush="#BFD0E4" BorderThickness="1" CornerRadius="8" Padding="8,0">
+                    <Grid>
+                      <TextBlock x:Name="RangePlaceholder" Text="Ej. 1-5, 9" Style="{StaticResource Hint}" IsHitTestVisible="False" VerticalAlignment="Center"/>
+                      <TextBox x:Name="PlaylistRange" MaxLength="240" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center"
+                               AutomationProperties.Name="Posiciones en YouTube" ToolTip="Escribe tramos como 1-5 o posiciones sueltas como 9, separados por comas."/>
+                    </Grid>
+                  </Border>
+                </Grid>
+                <WrapPanel Margin="0,7,0,0">
+                  <CheckBox x:Name="PlaylistNumber" Content="Numerar según YouTube" Margin="0,0,18,0"
+                            ToolTip="Añade la posición original al inicio del archivo. Si eliges el tema 3, empieza por 000003."/>
+                  <CheckBox x:Name="PlaylistFolder" Content="Crear carpeta para la lista"
+                            ToolTip="Guarda los temas en una subcarpeta con el nombre de la lista. Desmárcalo para guardarlos directamente en el destino."/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            </StackPanel>
+          </StackPanel>
+          <Grid x:Name="DestinationRow" Margin="0,14,0,0" Visibility="Collapsed">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Button x:Name="OpenButton" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,8,0">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Path Width="15" Height="12" Stretch="Uniform" Stroke="{StaticResource Muted}" StrokeThickness="1.25" StrokeLineJoin="Round"
+                      Data="M 1,3 L 1,1 L 6,1 L 8,3 L 15,3 L 15,11 L 1,11 Z"/>
+                <TextBlock x:Name="DestinationName" Grid.Column="1" Text="Guardar en Descargas" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+              </Grid>
+            </Button>
+            <Button x:Name="DownloadButton" Grid.Column="1" MinWidth="151" Content="Descargar audio" Style="{StaticResource Primary}" IsDefault="True"/>
+          </Grid>
+          <StackPanel x:Name="Activity" Visibility="Collapsed" Margin="0,14,0,0">
+            <Border Height="2" Background="#BFD0E4" Margin="0,0,0,11"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock x:Name="StateTitle" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+              <TextBlock x:Name="Percent" Grid.Column="1" FontSize="15" FontWeight="SemiBold" Foreground="#174F97" Margin="10,0,0,0"/>
+            </Grid>
+            <ProgressBar x:Name="Meter" Height="6" Margin="0,7,0,0" Foreground="#347DD0" Background="#D6E4F3" BorderThickness="0" Visibility="Collapsed"/>
+            <TextBlock x:Name="StateText" Style="{StaticResource Hint}" Margin="0,6,0,0" Visibility="Collapsed"/>
+            <StackPanel x:Name="Summary" Visibility="Collapsed" Margin="0,4,0,0">
+              <TextBlock x:Name="ResultName" TextTrimming="CharacterEllipsis" Foreground="#425A76" FontSize="13"/>
+              <Grid Margin="0,9,0,9">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Tamaño" Style="{StaticResource Hint}" FontSize="12"/><TextBlock x:Name="ResultSize" FontWeight="SemiBold"/></StackPanel>
+                <StackPanel Grid.Column="1"><TextBlock Text="Tiempo" Style="{StaticResource Hint}" FontSize="12"/><TextBlock x:Name="ResultTime" FontWeight="SemiBold"/></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock x:Name="ResultKind" Style="{StaticResource Hint}" FontSize="12"/><TextBlock x:Name="ResultCount" FontWeight="SemiBold"/></StackPanel>
+              </Grid>
+              <TextBlock x:Name="AnalysisResult" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6" Visibility="Collapsed"/>
+              <DockPanel>
+                <Button x:Name="OpenResult" DockPanel.Dock="Right" Content="Abrir carpeta" MinHeight="31" Padding="10,4" Margin="10,0,0,0"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock x:Name="ResultBitrateLabel" Text="Bitrate de audio" Style="{StaticResource Hint}" FontSize="12"/>
+                  <TextBlock x:Name="ResultAudioBitrate" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DockPanel>
+            </StackPanel>
+            <Button x:Name="Diagnostics" Content="Diagnóstico" ToolTip="Copiar diagnóstico" AutomationProperties.Name="Copiar diagnóstico"
+                    Style="{StaticResource QuietButton}" HorizontalAlignment="Left" FontSize="11" MinHeight="23" Margin="0,4,0,0" Visibility="Collapsed"/>
+          </StackPanel>
+          </StackPanel>
+          <Border x:Name="OptionsPanel" Visibility="Collapsed" Margin="12,14,12,9">
+        <StackPanel>
+          <TextBlock Text="Ajustes" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,11"/>
+          <WrapPanel Margin="0,0,0,6">
+            <StackPanel Margin="0,0,14,5"><Label Content="Resolución máxima MP4" Target="{Binding ElementName=VideoQuality}" Padding="0,0,0,4"/><ComboBox x:Name="VideoQuality" Width="170" SelectedIndex="0"><ComboBoxItem Content="Máxima disponible"/><ComboBoxItem Content="2160p"/><ComboBoxItem Content="1080p"/><ComboBoxItem Content="720p"/><ComboBoxItem Content="480p"/></ComboBox></StackPanel>
+            <StackPanel Margin="0,0,0,5">
+              <Label Content="Códec de vídeo MP4" Target="{Binding ElementName=VideoCodec}" Padding="0,0,0,4"/>
+              <ComboBox x:Name="VideoCodec" Width="185" SelectedIndex="0" ToolTipService.InitialShowDelay="550">
+                <ComboBoxItem Content="Mejor disponible" ToolTip="Prioriza la calidad. Algunos reproductores antiguos pueden necesitar H.264."/>
+                <ComboBoxItem Content="H.264 · Compatibilidad" ToolTip="Funciona en más reproductores y editores. Puede ofrecer menos resolución."/>
+              </ComboBox>
+            </StackPanel>
+          </WrapPanel>
+          <CheckBox x:Name="Metadata" Content="Incluir metadatos" Margin="0,0,0,6"/>
+          <CheckBox x:Name="AutoUpdate" Content="Buscar actualizaciones de yt-dlp" Margin="0,0,0,11"/>
+          <TextBlock x:Name="SettingsFolder" Style="{StaticResource Hint}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,0,0,7"/>
+          <WrapPanel>
+            <Button x:Name="FolderButton" Content="Cambiar carpeta" Margin="0,0,8,4"/>
+            <Button x:Name="ResetFolderButton" Content="Volver a Descargas" Margin="0,0,8,4" Visibility="Collapsed"/>
+            <Button x:Name="InspectButton" Content="Copiar formatos" Margin="0,0,8,4"/>
+            <Button x:Name="UpdateButton" Content="Actualizar yt-dlp" Margin="0,0,0,4"
+                    ToolTip="Busca una versión nueva de la herramienta que descarga de YouTube."/>
+          </WrapPanel>
+        </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</Window>

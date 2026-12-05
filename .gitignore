@@ -1,0 +1,10 @@
+# Runtime tools, caches, and local preferences
+/Extras/datos/
+/datos/
+
+# Temporary downloads, staging files, and logs
+*.part
+*.tmp
+*.nuevo
+*.log
+.dl-*/

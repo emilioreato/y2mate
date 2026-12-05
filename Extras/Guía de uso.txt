@@ -1,0 +1,127 @@
+﻿DESCARGA LOCAL · Windows 10 y 11 de 64 bits
+
+1. Haz doble clic en Abrir Descarga Local.exe. Si recibiste el ZIP, extráelo
+   primero a una carpeta donde puedas escribir. La aplicación es portátil.
+2. Usa el icono del portapapeles en el campo del enlace para pegar. Aparecerán
+   la ficha del vídeo o de la lista y las opciones de salida. MP3 está
+   seleccionado al principio. El desplegable ofrece MP3, M4A, WAV, OGG y Opus. Vídeo MP4
+   está separado. Deja el cursor encima de una opción para ver su explicación.
+   En la ficha ves el nivel de audio que ofrece YouTube, el formato, los
+   kbps previstos y el tamaño estimado. Si falta la duración, el tamaño
+   de audio se indica por minuto. Pasa el cursor por Calidad o por los
+   kbps para comparar las tasas y tamaños por minuto de los formatos.
+   Baja, Estándar y Alta describen la pista disponible en YouTube; no cambian
+   al elegir otro formato porque convertirla no mejora la fuente.
+   Una consulta parcial puede dejar otras pistas fuera. Al terminar,
+   el resumen muestra el tamaño real y el bitrate medido del archivo.
+   Un clic en el campo selecciona el enlace. Un clic fuera quita el foco.
+3. Mientras descarga aparecen el porcentaje y los datos recibidos cuando
+   YouTube permite calcularlos. El botón pasa a Cancelar.
+4. El resumen muestra el formato, el tamaño y el tiempo del archivo, o el
+   número de archivos si es una lista. Abrir carpeta lleva al destino real.
+
+El destino inicial es Descargas. Guardar en abre directamente el selector
+de carpetas de Windows, igual que Cambiar carpeta en Ajustes. Se conserva
+la carpeta elegida hasta que pulses Usar Descargas en Ajustes. Puedes crear
+una subcarpeta en el selector o marcar Crear carpeta para la lista. El
+archivo toma su nombre del título de YouTube y del identificador del vídeo.
+
+Mejor audio toma la mejor pista disponible. Si ya está en M4A de YouTube,
+la conserva. Si está en otro contenedor, como WebM, guarda el audio en WAV
+sin otra compresión con pérdida. Esto puede ocupar más espacio.
+El MP3 usa LAME VBR V0, con tasa variable y unos 245 kbps de promedio orientativo.
+En el selector Tasa MP3 puedes elegir también 128, 192, 256 o 320 kbps constantes.
+M4A conserva la pista AAC compatible cuando está disponible. OGG se guarda como
+Vorbis. Opus conserva la mejor pista Opus disponible. Si no hay ninguna, convierte
+la mejor pista a Opus a 160 kbps.
+
+Para editar, cortar o hacer loops, elige WAV PCM estéreo de 16 bits.
+El indicador junto al formato marca las salidas de audio compatibles con
+FL Studio 2025 y versiones posteriores, incluido Mejor audio. Si FL Studio ya está instalado,
+se usa el icono de esa instalación.
+
+Vídeo MP4 busca la mejor resolución disponible en ese contenedor.
+En Ajustes puedes limitarla o pedir H.264 para reproductores antiguos.
+El límite de resolución o de códec puede reducir los formatos disponibles.
+
+Un enlace directo a una lista abre sus opciones. Si pegaste un vídeo que
+pertenece a una lista, marca Usar la lista del enlace para pasar al modo lista.
+Elige Toda la lista o Elegir posiciones. Escribe, por ejemplo, 1-5, 9 para
+guardar los temas 1 al 5 y el 9. Se procesan en el orden de YouTube.
+
+Numerar según YouTube añade la posición original al inicio del archivo.
+Si bajas solo el tema 9, seguirá empezando por 000009. Crear carpeta para la
+lista guarda los temas en una subcarpeta. Puedes desmarcar ambas opciones.
+La barra corresponde al elemento en curso y el resumen muestra el número y
+tamaño total de los archivos guardados. Puedes pegar varios enlaces separados
+por espacios o saltos de línea. La selección se aplica a cada lista.
+
+En Ajustes puedes cambiar la carpeta o volver a Descargas, elegir el códec y
+la resolución de MP4, incluir metadatos, copiar los formatos y actualizar
+yt-dlp, la herramienta que descarga de YouTube. Se guarda una copia local
+de los ajustes para recuperarlos si se daña el archivo principal.
+
+KEY FINDER
+
+Marca Key Finder para analizar el audio completo al terminar la descarga.
+Si los resultados son consistentes, el archivo empieza, por ejemplo, con
+[A minor - 140 BPM]. Se añade solo el dato confirmado cuando el otro queda
+dudoso. Con silencio, cambios de tonalidad o ritmos ambiguos, puede conservar
+el nombre original. El análisis es local y puede alargar la descarga.
+La opción se recuerda y se aplica a cada archivo de una lista.
+
+INSTALACIÓN Y MANTENIMIENTO
+
+Al abrir la aplicación, se crea o actualiza automáticamente un acceso en el
+menú Inicio de tu usuario. Puedes buscarla como Y2Mate, Descarga Local,
+YouTube o MP3. No requiere permisos de administrador; al volver a abrirla,
+el acceso también se actualiza si moviste la carpeta de la aplicación.
+Windows puede tardar un poco en mostrar un acceso nuevo en sus resultados.
+
+La aplicación usa el .NET Framework 4.8 que acompaña a Windows 10 actual y
+Windows 11. El motor es el ejecutable autónomo de yt-dlp, con su intérprete
+incluido. No requiere instalar Python, un navegador, servicios ni un servidor
+local. Aprovecha yt-dlp, Deno y FFmpeg cuando ya están disponibles en el PATH.
+En caso contrario los prepara en Extras\datos. En el primer uso hace falta
+Internet. Si faltan todos, yt-dlp y Deno ocupan unos 120 MB instalados. FFmpeg
+y ffprobe añaden unos 220 MB y se preparan al guardar la primera descarga.
+
+Las herramientas que gestiona la aplicación se descargan desde yt-dlp, Deno
+y las compilaciones de FFmpeg de Gyan o yt-dlp, con verificación SHA-256. Al empezar
+una descarga, la aplicación comprueba la versión de yt-dlp si han pasado al
+menos 7 días desde la última comprobación. Puedes desactivarlo en Ajustes
+o actualizar a mano desde ahí. Si hay una actualización, se guarda una copia
+local que tiene prioridad sobre el yt-dlp instalado en Windows.
+
+Puedes cancelar una descarga y volver a probar con los mismos ajustes.
+Se conservan los archivos terminados y se descarta la conversión que estaba
+en curso. Si quieres volver a generar un archivo, elige otro destino para
+conservar las dos versiones.
+
+Para mover o renombrar la aplicación, ciérrala y mueve la carpeta completa.
+Así conservas los ajustes y herramientas guardados en Extras\datos. Las rutas
+de descarga dentro de la carpeta de la aplicación son relativas. Las rutas
+externas siguen apuntando a su ubicación original. El destino inicial se
+adapta al perfil de Windows que la abre.
+
+Para compartir una copia limpia, usa Para compartir - Descarga Local.zip,
+dentro de Extras. El ZIP contiene un único ejecutable. Para desinstalar,
+cierra la aplicación y elimina su carpeta. Conserva antes los archivos que
+hayas guardado dentro de ella. Los archivos guardados fuera quedan en su sitio.
+
+Si una herramienta local se dañó, cierra la aplicación y elimina su subcarpeta
+de Extras\datos\herramientas. Al necesitarla de nuevo, Descarga Local la prepara.
+A las copias anteriores les sirve también su carpeta datos, si ya existía.
+
+Si YouTube falla, puedes copiar el diagnóstico y probar Actualizar yt-dlp. La disponibilidad
+de cada vídeo y formato depende de YouTube y de tu conexión. Usa la aplicación
+con contenido que tengas autorización para descargar.
+
+El ejecutable es una compilación local sin firma. Windows puede mostrar una
+advertencia de reputación al descargarlo o recibirlo desde otro equipo.
+
+DESARROLLO
+
+Dentro de Extras\Desarrollo, la interfaz está en src\Main.xaml y el código
+en src\*.cs. Compilar.ps1 recrea el ejecutable de la raíz y el ZIP dentro de
+Extras con el compilador de .NET Framework de Windows x64.
